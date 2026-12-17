@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR link</title>
+<style>
+body{font-family:sans-serif;max-width:600px;margin:40px auto;padding:0 16px}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.3rem}
+</style>
+</head>
+<body>
+<div id="out" dir="auto">Loading...</div>
+<script>
+const out = document.getElementById("out");
+const id = new URLSearchParams(location.search).get("id");
+// no-store: always fetch the latest data
+fetch("codes.json", {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(codes => {
+    if (!Object.prototype.hasOwnProperty.call(codes, id)) {
+      out.textContent = "This QR code was not found.";
+      return;
+    }
+    const data = String(codes[id]).trim();
+    if (/^(https?:\/\/|tel:|mailto:)\S+$/i.test(data)) {
+      const a = document.createElement("a");
+      a.href = data;
+      a.textContent = "Open " + data;
+      out.replaceChildren(a);
+      location.replace(data);
+    } else {
+      out.textContent = data;
+    }
+  })
+  .catch(() => { out.textContent = "Could not load the data. Please try again."; });
+</script>
+</body>
+</html>
